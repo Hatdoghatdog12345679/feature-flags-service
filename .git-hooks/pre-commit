@@ -1,0 +1,47 @@
+#!/bin/sh
+# .git/hooks/pre-commit
+# Pre-commit security gate — blocks insecure commits
+# Per AWS CDK Best Practices Guide Section 7.4
+#
+# Setup: chmod +x .git/hooks/pre-commit
+# OR use Husky: npm install --save-dev husky && npx husky init
+
+echo '─────────────────────────────────────────'
+echo ' Running Pre-Commit Security Checks...'
+echo '─────────────────────────────────────────'
+
+# ── 1. SAST: ESLint with auto-fix ────────────────────────────────
+echo '[1/3] Running ESLint (SAST)...'
+npx eslint . --fix
+if [ $? -ne 0 ]; then
+  echo '❌ ESLint failed. Fix the errors above, then re-commit.'
+  exit 1
+fi
+echo '✅ ESLint passed.'
+
+# ── 2. SCA: npm audit ────────────────────────────────────────────
+echo '[2/3] Running npm audit (SCA)...'
+npm audit --audit-level=high
+if [ $? -ne 0 ]; then
+  echo '❌ npm audit found HIGH/CRITICAL vulnerabilities. Run npm audit fix.'
+  exit 1
+fi
+echo '✅ npm audit passed.'
+
+# ── 3. Secret Scanning: TruffleHog ──────────────────────────────
+echo '[3/3] Running TruffleHog (Secret Scanning)...'
+# Windows:
+# /c/tools/trufflehog.exe git file://. --since-commit HEAD --fail
+
+# Linux/macOS:
+trufflehog git file://. --since-commit HEAD --fail
+if [ $? -ne 0 ]; then
+  echo '❌ TruffleHog detected secrets in your commit!'
+  echo ' Remove all credentials and use environment variables instead.'
+  exit 1
+fi
+echo '✅ TruffleHog passed.'
+
+echo '─────────────────────────────────────────'
+echo '✅ All checks passed. Proceeding with commit.'
+echo '─────────────────────────────────────────'
