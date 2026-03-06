@@ -24,7 +24,7 @@
     "prepare": "husky"
   },
   "devDependencies": {
-    "@types/aws-lambda": "^8.10.145",
+    "@types/aws-lambda": "^8.10.161",
     "@types/jest": "^29.5.12",
     "@types/node": "^20.14.10",
     "@types/uuid": "^9.0.8",
