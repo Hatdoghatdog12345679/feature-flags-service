@@ -23,7 +23,7 @@ export const handler = async (event: AWSLambda.APIGatewayProxyEvent) => {
     const now = new Date().toISOString();
     const item: FeatureFlag = {
       id: body.id || uuidv4(),
-      enabled: body.enabled ?? false,   // default: disabled
+      enabled: body.enabled ?? false,
       description: body.description.trim(),
       createdAt: now,
       updatedAt: now,

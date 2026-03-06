@@ -12,6 +12,7 @@
     "deploy:prod": "cdk deploy --context environment=prod",
     "destroy:dev": "cdk destroy --context environment=dev",
     "lint": "eslint .",
+    "lint:security": "eslint . --max-warnings=0",
     "prepare": "husky"
   },
   "devDependencies": {

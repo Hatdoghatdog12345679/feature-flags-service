@@ -152,18 +152,24 @@ curl -X POST https://<url>/v1/flags/bulk \
 
 ---
 
-## Testing
+## Development
 
 ```bash
+# Build TypeScript
+npm run build
+
+# Watch mode
+npm run watch
+
+# Run linting
+npm run lint
+
+# Run stricter security linting
+npm run lint:security
+
+# Run tests
 npm test
 ```
-
-All 9 Lambda handlers have unit tests with mocked DynamoDB. Tests cover:
-- Happy path (successful operations)
-- 400 Bad Request (missing/invalid inputs)
-- 404 Not Found (missing records)
-- 409 Conflict (duplicate creation)
-- DynamoDB conditional check failures
 
 ---
 
@@ -174,17 +180,56 @@ Following the AWS CDK Best Practices Guide (Section 7):
 - **SAST**: ESLint with `eslint-plugin-security` — catches insecure code patterns
 - **SCA**: `npm audit` — finds CVEs in dependencies
 - **Secret Scanning**: TruffleHog — prevents committed credentials
-- **Pre-commit hook**: `.git-hooks/pre-commit` runs all three checks automatically
+- **Pre-commit hook**: Husky runs security checks automatically before commits
 
-### Install pre-commit hook:
+### ESLint Security Rules
+
+ESLint is configured with security plugin to detect:
+- Buffer operations without allocation checks
+- Unsafe child process spawning
+- Dynamic regex patterns
+- Unsafe file operations (non-literal filenames)
+- Possible timing attacks
+- Unsafe use of pseudorandom number generation
+
+Run linting:
 ```bash
-# Copy hook to git hooks directory
-cp .git-hooks/pre-commit .git/hooks/pre-commit
-chmod +x .git/hooks/pre-commit
+npm run lint          # Standard linting (warnings allowed)
+npm run lint:security # Strict mode (no warnings)
+```
 
-# OR use Husky for team-wide enforcement:
-npm install --save-dev husky
-npx husky init
+### TruffleHog Setup
+
+TruffleHog scans for high entropy strings and secrets in git history.
+
+**Option 1: Python (Official Tool)**
+```bash
+# Install TruffleHog
+pip install truffleHog
+
+# Scan repository
+truffleHog filesystem . --config .trufflehog.json
+
+# Use in pre-commit hook
+truffleHog git . --config .trufflehog.json
+```
+
+**Option 2: Docker**
+```bash
+docker run -v "$PWD:$PWD" ghcr.io/trufflesecurity/trufflehog:latest filesystem "$PWD"
+```
+
+### Pre-commit Hook
+
+Husky automatically runs ESLint before each commit:
+```bash
+npm install
+# Pre-commit hook is auto-configured
+```
+
+To manually run pre-commit checks:
+```bash
+.husky/pre-commit
 ```
 
 ---

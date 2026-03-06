@@ -1,0 +1,3971 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`CDK stack snapshot 1`] = `
+{
+  "Outputs": {
+    "ApiUrl": {
+      "Description": "API Gateway URL",
+      "Export": {
+        "Name": "ffs-api-url-dev",
+      },
+      "Value": {
+        "Fn::Join": [
+          "",
+          [
+            "https://",
+            {
+              "Ref": "FeatureFlagsApi3608D08C",
+            },
+            ".execute-api.",
+            {
+              "Ref": "AWS::Region",
+            },
+            ".",
+            {
+              "Ref": "AWS::URLSuffix",
+            },
+            "/",
+            {
+              "Ref": "FeatureFlagsApiDeploymentStagedev1A9DDEB9",
+            },
+            "/",
+          ],
+        ],
+      },
+    },
+    "CloudFrontUrl": {
+      "Description": "CloudFront Distribution URL",
+      "Export": {
+        "Name": "ffs-cloudfront-url-dev",
+      },
+      "Value": {
+        "Fn::Join": [
+          "",
+          [
+            "https://",
+            {
+              "Fn::GetAtt": [
+                "FeatureFlagsCDN38330C26",
+                "DomainName",
+              ],
+            },
+          ],
+        ],
+      },
+    },
+    "DynamoDBTableName": {
+      "Description": "DynamoDB Table Name",
+      "Export": {
+        "Name": "ffs-table-name-dev",
+      },
+      "Value": {
+        "Ref": "FeatureFlagsTable00AD5587",
+      },
+    },
+    "FeatureFlagsApiEndpoint19756D0E": {
+      "Value": {
+        "Fn::Join": [
+          "",
+          [
+            "https://",
+            {
+              "Ref": "FeatureFlagsApi3608D08C",
+            },
+            ".execute-api.",
+            {
+              "Ref": "AWS::Region",
+            },
+            ".",
+            {
+              "Ref": "AWS::URLSuffix",
+            },
+            "/",
+            {
+              "Ref": "FeatureFlagsApiDeploymentStagedev1A9DDEB9",
+            },
+            "/",
+          ],
+        ],
+      },
+    },
+  },
+  "Parameters": {
+    "BootstrapVersion": {
+      "Default": "/cdk-bootstrap/hnb659fds/version",
+      "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]",
+      "Type": "AWS::SSM::Parameter::Value<String>",
+    },
+  },
+  "Resources": {
+    "ApiLogs3D05D88B": {
+      "DeletionPolicy": "Delete",
+      "Properties": {
+        "LogGroupName": "ffs-logs-apigw-dev",
+        "RetentionInDays": 30,
+      },
+      "Type": "AWS::Logs::LogGroup",
+      "UpdateReplacePolicy": "Delete",
+    },
+    "BulkFetchFlagsFn2C51C59C": {
+      "DependsOn": [
+        "BulkFetchFlagsFnServiceRoleDefaultPolicy34A81724",
+        "BulkFetchFlagsFnServiceRole480F45FD",
+      ],
+      "Properties": {
+        "Architectures": [
+          "arm64",
+        ],
+        "Code": {
+          "S3Bucket": {
+            "Fn::Sub": "cdk-hnb659fds-assets-\${AWS::AccountId}-\${AWS::Region}",
+          },
+          "S3Key": "13ff14982785991bfaa88a32792965577018ec2d386577fe5cdede23f64448d4.zip",
+        },
+        "DeadLetterConfig": {
+          "TargetArn": {
+            "Fn::GetAtt": [
+              "BulkFetchFlagsFnDLQDF168CB8",
+              "Arn",
+            ],
+          },
+        },
+        "Environment": {
+          "Variables": {
+            "ENVIRONMENT": "dev",
+            "REGION": {
+              "Ref": "AWS::Region",
+            },
+            "TABLE_NAME": {
+              "Ref": "FeatureFlagsTable00AD5587",
+            },
+          },
+        },
+        "FunctionName": "ffs-lambda-bulk-fetch-flags-dev",
+        "Handler": "dist/lambda/flags/bulkFetch/index.handler",
+        "MemorySize": 256,
+        "Role": {
+          "Fn::GetAtt": [
+            "BulkFetchFlagsFnServiceRole480F45FD",
+            "Arn",
+          ],
+        },
+        "Runtime": "nodejs20.x",
+        "Timeout": 30,
+        "TracingConfig": {
+          "Mode": "Active",
+        },
+      },
+      "Type": "AWS::Lambda::Function",
+    },
+    "BulkFetchFlagsFnDLQDF168CB8": {
+      "DeletionPolicy": "Delete",
+      "Properties": {
+        "MessageRetentionPeriod": 1209600,
+        "QueueName": "ffs-lambda-bulk-fetch-flags-dlq-dev",
+      },
+      "Type": "AWS::SQS::Queue",
+      "UpdateReplacePolicy": "Delete",
+    },
+    "BulkFetchFlagsFnLogRetention55D0EA64": {
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Join": [
+            "",
+            [
+              "/aws/lambda/",
+              {
+                "Ref": "BulkFetchFlagsFn2C51C59C",
+              },
+            ],
+          ],
+        },
+        "RetentionInDays": 30,
+        "ServiceToken": {
+          "Fn::GetAtt": [
+            "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aFD4BFC8A",
+            "Arn",
+          ],
+        },
+      },
+      "Type": "Custom::LogRetention",
+    },
+    "BulkFetchFlagsFnServiceRole480F45FD": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+              ],
+            ],
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "BulkFetchFlagsFnServiceRoleDefaultPolicy34A81724": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sqs:SendMessage",
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::GetAtt": [
+                  "BulkFetchFlagsFnDLQDF168CB8",
+                  "Arn",
+                ],
+              },
+            },
+            {
+              "Action": [
+                "xray:PutTraceSegments",
+                "xray:PutTelemetryRecords",
+              ],
+              "Effect": "Allow",
+              "Resource": "*",
+            },
+            {
+              "Action": [
+                "dynamodb:BatchGetItem",
+                "dynamodb:Query",
+                "dynamodb:GetItem",
+                "dynamodb:Scan",
+                "dynamodb:ConditionCheckItem",
+                "dynamodb:DescribeTable",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "FeatureFlagsTable00AD5587",
+                    "Arn",
+                  ],
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Fn::GetAtt": [
+                          "FeatureFlagsTable00AD5587",
+                          "Arn",
+                        ],
+                      },
+                      "/index/*",
+                    ],
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": [
+                "dynamodb:GetRecords",
+                "dynamodb:GetShardIterator",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "FeatureFlagsTable00AD5587",
+                    "Arn",
+                  ],
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Fn::GetAtt": [
+                          "FeatureFlagsTable00AD5587",
+                          "Arn",
+                        ],
+                      },
+                      "/index/*",
+                    ],
+                  ],
+                },
+              ],
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "BulkFetchFlagsFnServiceRoleDefaultPolicy34A81724",
+        "Roles": [
+          {
+            "Ref": "BulkFetchFlagsFnServiceRole480F45FD",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "CreateFlagFn703BA981": {
+      "DependsOn": [
+        "CreateFlagFnServiceRoleDefaultPolicy078BBA6D",
+        "CreateFlagFnServiceRole356A623F",
+      ],
+      "Properties": {
+        "Architectures": [
+          "arm64",
+        ],
+        "Code": {
+          "S3Bucket": {
+            "Fn::Sub": "cdk-hnb659fds-assets-\${AWS::AccountId}-\${AWS::Region}",
+          },
+          "S3Key": "13ff14982785991bfaa88a32792965577018ec2d386577fe5cdede23f64448d4.zip",
+        },
+        "DeadLetterConfig": {
+          "TargetArn": {
+            "Fn::GetAtt": [
+              "CreateFlagFnDLQDBCA6D61",
+              "Arn",
+            ],
+          },
+        },
+        "Environment": {
+          "Variables": {
+            "ENVIRONMENT": "dev",
+            "REGION": {
+              "Ref": "AWS::Region",
+            },
+            "TABLE_NAME": {
+              "Ref": "FeatureFlagsTable00AD5587",
+            },
+          },
+        },
+        "FunctionName": "ffs-lambda-create-flag-dev",
+        "Handler": "dist/lambda/flags/create/index.handler",
+        "MemorySize": 256,
+        "Role": {
+          "Fn::GetAtt": [
+            "CreateFlagFnServiceRole356A623F",
+            "Arn",
+          ],
+        },
+        "Runtime": "nodejs20.x",
+        "Timeout": 30,
+        "TracingConfig": {
+          "Mode": "Active",
+        },
+      },
+      "Type": "AWS::Lambda::Function",
+    },
+    "CreateFlagFnDLQDBCA6D61": {
+      "DeletionPolicy": "Delete",
+      "Properties": {
+        "MessageRetentionPeriod": 1209600,
+        "QueueName": "ffs-lambda-create-flag-dlq-dev",
+      },
+      "Type": "AWS::SQS::Queue",
+      "UpdateReplacePolicy": "Delete",
+    },
+    "CreateFlagFnLogRetentionC1C2DE0A": {
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Join": [
+            "",
+            [
+              "/aws/lambda/",
+              {
+                "Ref": "CreateFlagFn703BA981",
+              },
+            ],
+          ],
+        },
+        "RetentionInDays": 30,
+        "ServiceToken": {
+          "Fn::GetAtt": [
+            "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aFD4BFC8A",
+            "Arn",
+          ],
+        },
+      },
+      "Type": "Custom::LogRetention",
+    },
+    "CreateFlagFnServiceRole356A623F": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+              ],
+            ],
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "CreateFlagFnServiceRoleDefaultPolicy078BBA6D": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sqs:SendMessage",
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::GetAtt": [
+                  "CreateFlagFnDLQDBCA6D61",
+                  "Arn",
+                ],
+              },
+            },
+            {
+              "Action": [
+                "xray:PutTraceSegments",
+                "xray:PutTelemetryRecords",
+              ],
+              "Effect": "Allow",
+              "Resource": "*",
+            },
+            {
+              "Action": [
+                "dynamodb:BatchWriteItem",
+                "dynamodb:PutItem",
+                "dynamodb:UpdateItem",
+                "dynamodb:DeleteItem",
+                "dynamodb:DescribeTable",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "FeatureFlagsTable00AD5587",
+                    "Arn",
+                  ],
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Fn::GetAtt": [
+                          "FeatureFlagsTable00AD5587",
+                          "Arn",
+                        ],
+                      },
+                      "/index/*",
+                    ],
+                  ],
+                },
+              ],
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "CreateFlagFnServiceRoleDefaultPolicy078BBA6D",
+        "Roles": [
+          {
+            "Ref": "CreateFlagFnServiceRole356A623F",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "DeleteFlagFn9DC28D81": {
+      "DependsOn": [
+        "DeleteFlagFnServiceRoleDefaultPolicyF024B4B3",
+        "DeleteFlagFnServiceRoleF523118A",
+      ],
+      "Properties": {
+        "Architectures": [
+          "arm64",
+        ],
+        "Code": {
+          "S3Bucket": {
+            "Fn::Sub": "cdk-hnb659fds-assets-\${AWS::AccountId}-\${AWS::Region}",
+          },
+          "S3Key": "13ff14982785991bfaa88a32792965577018ec2d386577fe5cdede23f64448d4.zip",
+        },
+        "DeadLetterConfig": {
+          "TargetArn": {
+            "Fn::GetAtt": [
+              "DeleteFlagFnDLQ510F1121",
+              "Arn",
+            ],
+          },
+        },
+        "Environment": {
+          "Variables": {
+            "ENVIRONMENT": "dev",
+            "REGION": {
+              "Ref": "AWS::Region",
+            },
+            "TABLE_NAME": {
+              "Ref": "FeatureFlagsTable00AD5587",
+            },
+          },
+        },
+        "FunctionName": "ffs-lambda-delete-flag-dev",
+        "Handler": "dist/lambda/flags/delete/index.handler",
+        "MemorySize": 256,
+        "Role": {
+          "Fn::GetAtt": [
+            "DeleteFlagFnServiceRoleF523118A",
+            "Arn",
+          ],
+        },
+        "Runtime": "nodejs20.x",
+        "Timeout": 30,
+        "TracingConfig": {
+          "Mode": "Active",
+        },
+      },
+      "Type": "AWS::Lambda::Function",
+    },
+    "DeleteFlagFnDLQ510F1121": {
+      "DeletionPolicy": "Delete",
+      "Properties": {
+        "MessageRetentionPeriod": 1209600,
+        "QueueName": "ffs-lambda-delete-flag-dlq-dev",
+      },
+      "Type": "AWS::SQS::Queue",
+      "UpdateReplacePolicy": "Delete",
+    },
+    "DeleteFlagFnLogRetentionD2CAA848": {
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Join": [
+            "",
+            [
+              "/aws/lambda/",
+              {
+                "Ref": "DeleteFlagFn9DC28D81",
+              },
+            ],
+          ],
+        },
+        "RetentionInDays": 30,
+        "ServiceToken": {
+          "Fn::GetAtt": [
+            "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aFD4BFC8A",
+            "Arn",
+          ],
+        },
+      },
+      "Type": "Custom::LogRetention",
+    },
+    "DeleteFlagFnServiceRoleDefaultPolicyF024B4B3": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sqs:SendMessage",
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::GetAtt": [
+                  "DeleteFlagFnDLQ510F1121",
+                  "Arn",
+                ],
+              },
+            },
+            {
+              "Action": [
+                "xray:PutTraceSegments",
+                "xray:PutTelemetryRecords",
+              ],
+              "Effect": "Allow",
+              "Resource": "*",
+            },
+            {
+              "Action": [
+                "dynamodb:BatchGetItem",
+                "dynamodb:Query",
+                "dynamodb:GetItem",
+                "dynamodb:Scan",
+                "dynamodb:ConditionCheckItem",
+                "dynamodb:BatchWriteItem",
+                "dynamodb:PutItem",
+                "dynamodb:UpdateItem",
+                "dynamodb:DeleteItem",
+                "dynamodb:DescribeTable",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "FeatureFlagsTable00AD5587",
+                    "Arn",
+                  ],
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Fn::GetAtt": [
+                          "FeatureFlagsTable00AD5587",
+                          "Arn",
+                        ],
+                      },
+                      "/index/*",
+                    ],
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": [
+                "dynamodb:GetRecords",
+                "dynamodb:GetShardIterator",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "FeatureFlagsTable00AD5587",
+                    "Arn",
+                  ],
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Fn::GetAtt": [
+                          "FeatureFlagsTable00AD5587",
+                          "Arn",
+                        ],
+                      },
+                      "/index/*",
+                    ],
+                  ],
+                },
+              ],
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "DeleteFlagFnServiceRoleDefaultPolicyF024B4B3",
+        "Roles": [
+          {
+            "Ref": "DeleteFlagFnServiceRoleF523118A",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "DeleteFlagFnServiceRoleF523118A": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+              ],
+            ],
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "DisableFlagFn08E91927": {
+      "DependsOn": [
+        "DisableFlagFnServiceRoleDefaultPolicy6CBA76D5",
+        "DisableFlagFnServiceRole6CF72E58",
+      ],
+      "Properties": {
+        "Architectures": [
+          "arm64",
+        ],
+        "Code": {
+          "S3Bucket": {
+            "Fn::Sub": "cdk-hnb659fds-assets-\${AWS::AccountId}-\${AWS::Region}",
+          },
+          "S3Key": "13ff14982785991bfaa88a32792965577018ec2d386577fe5cdede23f64448d4.zip",
+        },
+        "DeadLetterConfig": {
+          "TargetArn": {
+            "Fn::GetAtt": [
+              "DisableFlagFnDLQACAB60F1",
+              "Arn",
+            ],
+          },
+        },
+        "Environment": {
+          "Variables": {
+            "ENVIRONMENT": "dev",
+            "REGION": {
+              "Ref": "AWS::Region",
+            },
+            "TABLE_NAME": {
+              "Ref": "FeatureFlagsTable00AD5587",
+            },
+          },
+        },
+        "FunctionName": "ffs-lambda-disable-flag-dev",
+        "Handler": "dist/lambda/flags/disable/index.handler",
+        "MemorySize": 256,
+        "Role": {
+          "Fn::GetAtt": [
+            "DisableFlagFnServiceRole6CF72E58",
+            "Arn",
+          ],
+        },
+        "Runtime": "nodejs20.x",
+        "Timeout": 30,
+        "TracingConfig": {
+          "Mode": "Active",
+        },
+      },
+      "Type": "AWS::Lambda::Function",
+    },
+    "DisableFlagFnDLQACAB60F1": {
+      "DeletionPolicy": "Delete",
+      "Properties": {
+        "MessageRetentionPeriod": 1209600,
+        "QueueName": "ffs-lambda-disable-flag-dlq-dev",
+      },
+      "Type": "AWS::SQS::Queue",
+      "UpdateReplacePolicy": "Delete",
+    },
+    "DisableFlagFnLogRetention2265BC82": {
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Join": [
+            "",
+            [
+              "/aws/lambda/",
+              {
+                "Ref": "DisableFlagFn08E91927",
+              },
+            ],
+          ],
+        },
+        "RetentionInDays": 30,
+        "ServiceToken": {
+          "Fn::GetAtt": [
+            "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aFD4BFC8A",
+            "Arn",
+          ],
+        },
+      },
+      "Type": "Custom::LogRetention",
+    },
+    "DisableFlagFnServiceRole6CF72E58": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+              ],
+            ],
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "DisableFlagFnServiceRoleDefaultPolicy6CBA76D5": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sqs:SendMessage",
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::GetAtt": [
+                  "DisableFlagFnDLQACAB60F1",
+                  "Arn",
+                ],
+              },
+            },
+            {
+              "Action": [
+                "xray:PutTraceSegments",
+                "xray:PutTelemetryRecords",
+              ],
+              "Effect": "Allow",
+              "Resource": "*",
+            },
+            {
+              "Action": [
+                "dynamodb:BatchGetItem",
+                "dynamodb:Query",
+                "dynamodb:GetItem",
+                "dynamodb:Scan",
+                "dynamodb:ConditionCheckItem",
+                "dynamodb:BatchWriteItem",
+                "dynamodb:PutItem",
+                "dynamodb:UpdateItem",
+                "dynamodb:DeleteItem",
+                "dynamodb:DescribeTable",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "FeatureFlagsTable00AD5587",
+                    "Arn",
+                  ],
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Fn::GetAtt": [
+                          "FeatureFlagsTable00AD5587",
+                          "Arn",
+                        ],
+                      },
+                      "/index/*",
+                    ],
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": [
+                "dynamodb:GetRecords",
+                "dynamodb:GetShardIterator",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "FeatureFlagsTable00AD5587",
+                    "Arn",
+                  ],
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Fn::GetAtt": [
+                          "FeatureFlagsTable00AD5587",
+                          "Arn",
+                        ],
+                      },
+                      "/index/*",
+                    ],
+                  ],
+                },
+              ],
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "DisableFlagFnServiceRoleDefaultPolicy6CBA76D5",
+        "Roles": [
+          {
+            "Ref": "DisableFlagFnServiceRole6CF72E58",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "EnableFlagFnD574688F": {
+      "DependsOn": [
+        "EnableFlagFnServiceRoleDefaultPolicy5B72FAD3",
+        "EnableFlagFnServiceRole9A70A0A2",
+      ],
+      "Properties": {
+        "Architectures": [
+          "arm64",
+        ],
+        "Code": {
+          "S3Bucket": {
+            "Fn::Sub": "cdk-hnb659fds-assets-\${AWS::AccountId}-\${AWS::Region}",
+          },
+          "S3Key": "13ff14982785991bfaa88a32792965577018ec2d386577fe5cdede23f64448d4.zip",
+        },
+        "DeadLetterConfig": {
+          "TargetArn": {
+            "Fn::GetAtt": [
+              "EnableFlagFnDLQ614FFCAA",
+              "Arn",
+            ],
+          },
+        },
+        "Environment": {
+          "Variables": {
+            "ENVIRONMENT": "dev",
+            "REGION": {
+              "Ref": "AWS::Region",
+            },
+            "TABLE_NAME": {
+              "Ref": "FeatureFlagsTable00AD5587",
+            },
+          },
+        },
+        "FunctionName": "ffs-lambda-enable-flag-dev",
+        "Handler": "dist/lambda/flags/enable/index.handler",
+        "MemorySize": 256,
+        "Role": {
+          "Fn::GetAtt": [
+            "EnableFlagFnServiceRole9A70A0A2",
+            "Arn",
+          ],
+        },
+        "Runtime": "nodejs20.x",
+        "Timeout": 30,
+        "TracingConfig": {
+          "Mode": "Active",
+        },
+      },
+      "Type": "AWS::Lambda::Function",
+    },
+    "EnableFlagFnDLQ614FFCAA": {
+      "DeletionPolicy": "Delete",
+      "Properties": {
+        "MessageRetentionPeriod": 1209600,
+        "QueueName": "ffs-lambda-enable-flag-dlq-dev",
+      },
+      "Type": "AWS::SQS::Queue",
+      "UpdateReplacePolicy": "Delete",
+    },
+    "EnableFlagFnLogRetention0C31B0C3": {
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Join": [
+            "",
+            [
+              "/aws/lambda/",
+              {
+                "Ref": "EnableFlagFnD574688F",
+              },
+            ],
+          ],
+        },
+        "RetentionInDays": 30,
+        "ServiceToken": {
+          "Fn::GetAtt": [
+            "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aFD4BFC8A",
+            "Arn",
+          ],
+        },
+      },
+      "Type": "Custom::LogRetention",
+    },
+    "EnableFlagFnServiceRole9A70A0A2": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+              ],
+            ],
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "EnableFlagFnServiceRoleDefaultPolicy5B72FAD3": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sqs:SendMessage",
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::GetAtt": [
+                  "EnableFlagFnDLQ614FFCAA",
+                  "Arn",
+                ],
+              },
+            },
+            {
+              "Action": [
+                "xray:PutTraceSegments",
+                "xray:PutTelemetryRecords",
+              ],
+              "Effect": "Allow",
+              "Resource": "*",
+            },
+            {
+              "Action": [
+                "dynamodb:BatchGetItem",
+                "dynamodb:Query",
+                "dynamodb:GetItem",
+                "dynamodb:Scan",
+                "dynamodb:ConditionCheckItem",
+                "dynamodb:BatchWriteItem",
+                "dynamodb:PutItem",
+                "dynamodb:UpdateItem",
+                "dynamodb:DeleteItem",
+                "dynamodb:DescribeTable",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "FeatureFlagsTable00AD5587",
+                    "Arn",
+                  ],
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Fn::GetAtt": [
+                          "FeatureFlagsTable00AD5587",
+                          "Arn",
+                        ],
+                      },
+                      "/index/*",
+                    ],
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": [
+                "dynamodb:GetRecords",
+                "dynamodb:GetShardIterator",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "FeatureFlagsTable00AD5587",
+                    "Arn",
+                  ],
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Fn::GetAtt": [
+                          "FeatureFlagsTable00AD5587",
+                          "Arn",
+                        ],
+                      },
+                      "/index/*",
+                    ],
+                  ],
+                },
+              ],
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "EnableFlagFnServiceRoleDefaultPolicy5B72FAD3",
+        "Roles": [
+          {
+            "Ref": "EnableFlagFnServiceRole9A70A0A2",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "FeatureFlagsApi3608D08C": {
+      "Properties": {
+        "Description": "Feature Flags Service CRUD API",
+        "Name": "ffs-apigw-dev",
+      },
+      "Type": "AWS::ApiGateway::RestApi",
+    },
+    "FeatureFlagsApiAccount5E0E0128": {
+      "DeletionPolicy": "Retain",
+      "DependsOn": [
+        "FeatureFlagsApi3608D08C",
+      ],
+      "Properties": {
+        "CloudWatchRoleArn": {
+          "Fn::GetAtt": [
+            "FeatureFlagsApiCloudWatchRole3383642C",
+            "Arn",
+          ],
+        },
+      },
+      "Type": "AWS::ApiGateway::Account",
+      "UpdateReplacePolicy": "Retain",
+    },
+    "FeatureFlagsApiCloudWatchRole3383642C": {
+      "DeletionPolicy": "Retain",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "apigateway.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":iam::aws:policy/service-role/AmazonAPIGatewayPushToCloudWatchLogs",
+              ],
+            ],
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Role",
+      "UpdateReplacePolicy": "Retain",
+    },
+    "FeatureFlagsApiCreateFlagModel2D5347F1": {
+      "Properties": {
+        "ContentType": "application/json",
+        "Name": "CreateFlagModel",
+        "RestApiId": {
+          "Ref": "FeatureFlagsApi3608D08C",
+        },
+        "Schema": {
+          "$schema": "http://json-schema.org/draft-04/schema#",
+          "properties": {
+            "description": {
+              "type": "string",
+            },
+            "enabled": {
+              "type": "boolean",
+            },
+            "id": {
+              "type": "string",
+            },
+          },
+          "required": [
+            "description",
+          ],
+          "type": "object",
+        },
+      },
+      "Type": "AWS::ApiGateway::Model",
+    },
+    "FeatureFlagsApiDeployment386FE639a0b72b91da54ef91635dbedcc707bfab": {
+      "DependsOn": [
+        "FeatureFlagsApiCreateFlagModel2D5347F1",
+        "FeatureFlagsApiOPTIONS3BA8A080",
+        "FeatureFlagsApiv1flagsidDELETE1897308B",
+        "FeatureFlagsApiv1flagsiddisableOPTIONS5B8B7F15",
+        "FeatureFlagsApiv1flagsiddisablePATCHCF69943F",
+        "FeatureFlagsApiv1flagsiddisableD2D1C16D",
+        "FeatureFlagsApiv1flagsidenableOPTIONS69C5F186",
+        "FeatureFlagsApiv1flagsidenablePATCH97856580",
+        "FeatureFlagsApiv1flagsidenable5CCFCF9E",
+        "FeatureFlagsApiv1flagsidGET6580E3E2",
+        "FeatureFlagsApiv1flagsidOPTIONS1A89172D",
+        "FeatureFlagsApiv1flagsidPUTF62029BA",
+        "FeatureFlagsApiv1flagsidFED56846",
+        "FeatureFlagsApiv1flagsidrestoreOPTIONS64F493BA",
+        "FeatureFlagsApiv1flagsidrestorePATCHF6366563",
+        "FeatureFlagsApiv1flagsidrestore9F15CAC1",
+        "FeatureFlagsApiv1flagsbulkOPTIONS8D34717A",
+        "FeatureFlagsApiv1flagsbulkPOST28C25D6C",
+        "FeatureFlagsApiv1flagsbulk07398FC7",
+        "FeatureFlagsApiv1flagsGET77978990",
+        "FeatureFlagsApiv1flagsOPTIONS23C073D7",
+        "FeatureFlagsApiv1flagsPOSTC830BE17",
+        "FeatureFlagsApiv1flags23BA25D2",
+        "FeatureFlagsApiv1OPTIONSE04F15B0",
+        "FeatureFlagsApiv1BD76E137",
+        "FeatureFlagsApiUpdateFlagModel16C01058",
+        "RequestValidatorB6FDBF18",
+      ],
+      "Metadata": {
+        "aws:cdk:do-not-refactor": true,
+      },
+      "Properties": {
+        "Description": "Feature Flags Service CRUD API",
+        "RestApiId": {
+          "Ref": "FeatureFlagsApi3608D08C",
+        },
+      },
+      "Type": "AWS::ApiGateway::Deployment",
+    },
+    "FeatureFlagsApiDeploymentStagedev1A9DDEB9": {
+      "DependsOn": [
+        "FeatureFlagsApiAccount5E0E0128",
+      ],
+      "Properties": {
+        "AccessLogSetting": {
+          "DestinationArn": {
+            "Fn::GetAtt": [
+              "ApiLogs3D05D88B",
+              "Arn",
+            ],
+          },
+          "Format": "$context.identity.sourceIp $context.identity.caller $context.identity.user [$context.requestTime] "$context.httpMethod $context.resourcePath $context.protocol" $context.status $context.responseLength $context.requestId",
+        },
+        "DeploymentId": {
+          "Ref": "FeatureFlagsApiDeployment386FE639a0b72b91da54ef91635dbedcc707bfab",
+        },
+        "MethodSettings": [
+          {
+            "DataTraceEnabled": true,
+            "HttpMethod": "*",
+            "LoggingLevel": "INFO",
+            "MetricsEnabled": true,
+            "ResourcePath": "/*",
+          },
+        ],
+        "RestApiId": {
+          "Ref": "FeatureFlagsApi3608D08C",
+        },
+        "StageName": "dev",
+        "TracingEnabled": true,
+      },
+      "Type": "AWS::ApiGateway::Stage",
+    },
+    "FeatureFlagsApiOPTIONS3BA8A080": {
+      "Properties": {
+        "ApiKeyRequired": false,
+        "AuthorizationType": "NONE",
+        "HttpMethod": "OPTIONS",
+        "Integration": {
+          "IntegrationResponses": [
+            {
+              "ResponseParameters": {
+                "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization'",
+                "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'",
+                "method.response.header.Access-Control-Allow-Origin": "'*'",
+              },
+              "StatusCode": "204",
+            },
+          ],
+          "RequestTemplates": {
+            "application/json": "{ statusCode: 200 }",
+          },
+          "Type": "MOCK",
+        },
+        "MethodResponses": [
+          {
+            "ResponseParameters": {
+              "method.response.header.Access-Control-Allow-Headers": true,
+              "method.response.header.Access-Control-Allow-Methods": true,
+              "method.response.header.Access-Control-Allow-Origin": true,
+            },
+            "StatusCode": "204",
+          },
+        ],
+        "ResourceId": {
+          "Fn::GetAtt": [
+            "FeatureFlagsApi3608D08C",
+            "RootResourceId",
+          ],
+        },
+        "RestApiId": {
+          "Ref": "FeatureFlagsApi3608D08C",
+        },
+      },
+      "Type": "AWS::ApiGateway::Method",
+    },
+    "FeatureFlagsApiUpdateFlagModel16C01058": {
+      "Properties": {
+        "ContentType": "application/json",
+        "Name": "UpdateFlagModel",
+        "RestApiId": {
+          "Ref": "FeatureFlagsApi3608D08C",
+        },
+        "Schema": {
+          "$schema": "http://json-schema.org/draft-04/schema#",
+          "properties": {
+            "description": {
+              "type": "string",
+            },
+            "enabled": {
+              "type": "boolean",
+            },
+          },
+          "type": "object",
+        },
+      },
+      "Type": "AWS::ApiGateway::Model",
+    },
+    "FeatureFlagsApiv1BD76E137": {
+      "Properties": {
+        "ParentId": {
+          "Fn::GetAtt": [
+            "FeatureFlagsApi3608D08C",
+            "RootResourceId",
+          ],
+        },
+        "PathPart": "v1",
+        "RestApiId": {
+          "Ref": "FeatureFlagsApi3608D08C",
+        },
+      },
+      "Type": "AWS::ApiGateway::Resource",
+    },
+    "FeatureFlagsApiv1OPTIONSE04F15B0": {
+      "Properties": {
+        "ApiKeyRequired": false,
+        "AuthorizationType": "NONE",
+        "HttpMethod": "OPTIONS",
+        "Integration": {
+          "IntegrationResponses": [
+            {
+              "ResponseParameters": {
+                "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization'",
+                "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'",
+                "method.response.header.Access-Control-Allow-Origin": "'*'",
+              },
+              "StatusCode": "204",
+            },
+          ],
+          "RequestTemplates": {
+            "application/json": "{ statusCode: 200 }",
+          },
+          "Type": "MOCK",
+        },
+        "MethodResponses": [
+          {
+            "ResponseParameters": {
+              "method.response.header.Access-Control-Allow-Headers": true,
+              "method.response.header.Access-Control-Allow-Methods": true,
+              "method.response.header.Access-Control-Allow-Origin": true,
+            },
+            "StatusCode": "204",
+          },
+        ],
+        "ResourceId": {
+          "Ref": "FeatureFlagsApiv1BD76E137",
+        },
+        "RestApiId": {
+          "Ref": "FeatureFlagsApi3608D08C",
+        },
+      },
+      "Type": "AWS::ApiGateway::Method",
+    },
+    "FeatureFlagsApiv1flags23BA25D2": {
+      "Properties": {
+        "ParentId": {
+          "Ref": "FeatureFlagsApiv1BD76E137",
+        },
+        "PathPart": "flags",
+        "RestApiId": {
+          "Ref": "FeatureFlagsApi3608D08C",
+        },
+      },
+      "Type": "AWS::ApiGateway::Resource",
+    },
+    "FeatureFlagsApiv1flagsGET77978990": {
+      "Properties": {
+        "AuthorizationType": "NONE",
+        "HttpMethod": "GET",
+        "Integration": {
+          "IntegrationHttpMethod": "POST",
+          "Type": "AWS_PROXY",
+          "Uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":apigateway:",
+                {
+                  "Ref": "AWS::Region",
+                },
+                ":lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": [
+                    "ListFlagsFn30FAAF33",
+                    "Arn",
+                  ],
+                },
+                "/invocations",
+              ],
+            ],
+          },
+        },
+        "ResourceId": {
+          "Ref": "FeatureFlagsApiv1flags23BA25D2",
+        },
+        "RestApiId": {
+          "Ref": "FeatureFlagsApi3608D08C",
+        },
+      },
+      "Type": "AWS::ApiGateway::Method",
+    },
+    "FeatureFlagsApiv1flagsGETApiPermissionSnapshotStackFeatureFlagsApi749F6AC9GETv1flags6F7A3754": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "ListFlagsFn30FAAF33",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:",
+              {
+                "Ref": "AWS::Region",
+              },
+              ":",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "FeatureFlagsApi3608D08C",
+              },
+              "/",
+              {
+                "Ref": "FeatureFlagsApiDeploymentStagedev1A9DDEB9",
+              },
+              "/GET/v1/flags",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "FeatureFlagsApiv1flagsGETApiPermissionTestSnapshotStackFeatureFlagsApi749F6AC9GETv1flags885C8C3B": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "ListFlagsFn30FAAF33",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:",
+              {
+                "Ref": "AWS::Region",
+              },
+              ":",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "FeatureFlagsApi3608D08C",
+              },
+              "/test-invoke-stage/GET/v1/flags",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "FeatureFlagsApiv1flagsOPTIONS23C073D7": {
+      "Properties": {
+        "ApiKeyRequired": false,
+        "AuthorizationType": "NONE",
+        "HttpMethod": "OPTIONS",
+        "Integration": {
+          "IntegrationResponses": [
+            {
+              "ResponseParameters": {
+                "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization'",
+                "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'",
+                "method.response.header.Access-Control-Allow-Origin": "'*'",
+              },
+              "StatusCode": "204",
+            },
+          ],
+          "RequestTemplates": {
+            "application/json": "{ statusCode: 200 }",
+          },
+          "Type": "MOCK",
+        },
+        "MethodResponses": [
+          {
+            "ResponseParameters": {
+              "method.response.header.Access-Control-Allow-Headers": true,
+              "method.response.header.Access-Control-Allow-Methods": true,
+              "method.response.header.Access-Control-Allow-Origin": true,
+            },
+            "StatusCode": "204",
+          },
+        ],
+        "ResourceId": {
+          "Ref": "FeatureFlagsApiv1flags23BA25D2",
+        },
+        "RestApiId": {
+          "Ref": "FeatureFlagsApi3608D08C",
+        },
+      },
+      "Type": "AWS::ApiGateway::Method",
+    },
+    "FeatureFlagsApiv1flagsPOSTApiPermissionSnapshotStackFeatureFlagsApi749F6AC9POSTv1flags8E18579B": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "CreateFlagFn703BA981",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:",
+              {
+                "Ref": "AWS::Region",
+              },
+              ":",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "FeatureFlagsApi3608D08C",
+              },
+              "/",
+              {
+                "Ref": "FeatureFlagsApiDeploymentStagedev1A9DDEB9",
+              },
+              "/POST/v1/flags",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "FeatureFlagsApiv1flagsPOSTApiPermissionTestSnapshotStackFeatureFlagsApi749F6AC9POSTv1flags0F20EF8B": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "CreateFlagFn703BA981",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:",
+              {
+                "Ref": "AWS::Region",
+              },
+              ":",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "FeatureFlagsApi3608D08C",
+              },
+              "/test-invoke-stage/POST/v1/flags",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "FeatureFlagsApiv1flagsPOSTC830BE17": {
+      "Properties": {
+        "AuthorizationType": "NONE",
+        "HttpMethod": "POST",
+        "Integration": {
+          "IntegrationHttpMethod": "POST",
+          "Type": "AWS_PROXY",
+          "Uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":apigateway:",
+                {
+                  "Ref": "AWS::Region",
+                },
+                ":lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": [
+                    "CreateFlagFn703BA981",
+                    "Arn",
+                  ],
+                },
+                "/invocations",
+              ],
+            ],
+          },
+        },
+        "RequestModels": {
+          "application/json": {
+            "Ref": "FeatureFlagsApiCreateFlagModel2D5347F1",
+          },
+        },
+        "RequestValidatorId": {
+          "Ref": "RequestValidatorB6FDBF18",
+        },
+        "ResourceId": {
+          "Ref": "FeatureFlagsApiv1flags23BA25D2",
+        },
+        "RestApiId": {
+          "Ref": "FeatureFlagsApi3608D08C",
+        },
+      },
+      "Type": "AWS::ApiGateway::Method",
+    },
+    "FeatureFlagsApiv1flagsbulk07398FC7": {
+      "Properties": {
+        "ParentId": {
+          "Ref": "FeatureFlagsApiv1flags23BA25D2",
+        },
+        "PathPart": "bulk",
+        "RestApiId": {
+          "Ref": "FeatureFlagsApi3608D08C",
+        },
+      },
+      "Type": "AWS::ApiGateway::Resource",
+    },
+    "FeatureFlagsApiv1flagsbulkOPTIONS8D34717A": {
+      "Properties": {
+        "ApiKeyRequired": false,
+        "AuthorizationType": "NONE",
+        "HttpMethod": "OPTIONS",
+        "Integration": {
+          "IntegrationResponses": [
+            {
+              "ResponseParameters": {
+                "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization'",
+                "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'",
+                "method.response.header.Access-Control-Allow-Origin": "'*'",
+              },
+              "StatusCode": "204",
+            },
+          ],
+          "RequestTemplates": {
+            "application/json": "{ statusCode: 200 }",
+          },
+          "Type": "MOCK",
+        },
+        "MethodResponses": [
+          {
+            "ResponseParameters": {
+              "method.response.header.Access-Control-Allow-Headers": true,
+              "method.response.header.Access-Control-Allow-Methods": true,
+              "method.response.header.Access-Control-Allow-Origin": true,
+            },
+            "StatusCode": "204",
+          },
+        ],
+        "ResourceId": {
+          "Ref": "FeatureFlagsApiv1flagsbulk07398FC7",
+        },
+        "RestApiId": {
+          "Ref": "FeatureFlagsApi3608D08C",
+        },
+      },
+      "Type": "AWS::ApiGateway::Method",
+    },
+    "FeatureFlagsApiv1flagsbulkPOST28C25D6C": {
+      "Properties": {
+        "AuthorizationType": "NONE",
+        "HttpMethod": "POST",
+        "Integration": {
+          "IntegrationHttpMethod": "POST",
+          "Type": "AWS_PROXY",
+          "Uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":apigateway:",
+                {
+                  "Ref": "AWS::Region",
+                },
+                ":lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": [
+                    "BulkFetchFlagsFn2C51C59C",
+                    "Arn",
+                  ],
+                },
+                "/invocations",
+              ],
+            ],
+          },
+        },
+        "ResourceId": {
+          "Ref": "FeatureFlagsApiv1flagsbulk07398FC7",
+        },
+        "RestApiId": {
+          "Ref": "FeatureFlagsApi3608D08C",
+        },
+      },
+      "Type": "AWS::ApiGateway::Method",
+    },
+    "FeatureFlagsApiv1flagsbulkPOSTApiPermissionSnapshotStackFeatureFlagsApi749F6AC9POSTv1flagsbulk9519C8DD": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "BulkFetchFlagsFn2C51C59C",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:",
+              {
+                "Ref": "AWS::Region",
+              },
+              ":",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "FeatureFlagsApi3608D08C",
+              },
+              "/",
+              {
+                "Ref": "FeatureFlagsApiDeploymentStagedev1A9DDEB9",
+              },
+              "/POST/v1/flags/bulk",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "FeatureFlagsApiv1flagsbulkPOSTApiPermissionTestSnapshotStackFeatureFlagsApi749F6AC9POSTv1flagsbulkF1C2B78E": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "BulkFetchFlagsFn2C51C59C",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:",
+              {
+                "Ref": "AWS::Region",
+              },
+              ":",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "FeatureFlagsApi3608D08C",
+              },
+              "/test-invoke-stage/POST/v1/flags/bulk",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "FeatureFlagsApiv1flagsidDELETE1897308B": {
+      "Properties": {
+        "AuthorizationType": "NONE",
+        "HttpMethod": "DELETE",
+        "Integration": {
+          "IntegrationHttpMethod": "POST",
+          "Type": "AWS_PROXY",
+          "Uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":apigateway:",
+                {
+                  "Ref": "AWS::Region",
+                },
+                ":lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": [
+                    "DeleteFlagFn9DC28D81",
+                    "Arn",
+                  ],
+                },
+                "/invocations",
+              ],
+            ],
+          },
+        },
+        "RequestParameters": {
+          "method.request.path.id": true,
+        },
+        "RequestValidatorId": {
+          "Ref": "RequestValidatorB6FDBF18",
+        },
+        "ResourceId": {
+          "Ref": "FeatureFlagsApiv1flagsidFED56846",
+        },
+        "RestApiId": {
+          "Ref": "FeatureFlagsApi3608D08C",
+        },
+      },
+      "Type": "AWS::ApiGateway::Method",
+    },
+    "FeatureFlagsApiv1flagsidDELETEApiPermissionSnapshotStackFeatureFlagsApi749F6AC9DELETEv1flagsid74CE930B": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "DeleteFlagFn9DC28D81",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:",
+              {
+                "Ref": "AWS::Region",
+              },
+              ":",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "FeatureFlagsApi3608D08C",
+              },
+              "/",
+              {
+                "Ref": "FeatureFlagsApiDeploymentStagedev1A9DDEB9",
+              },
+              "/DELETE/v1/flags/*",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "FeatureFlagsApiv1flagsidDELETEApiPermissionTestSnapshotStackFeatureFlagsApi749F6AC9DELETEv1flagsid0BF42FB7": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "DeleteFlagFn9DC28D81",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:",
+              {
+                "Ref": "AWS::Region",
+              },
+              ":",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "FeatureFlagsApi3608D08C",
+              },
+              "/test-invoke-stage/DELETE/v1/flags/*",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "FeatureFlagsApiv1flagsidFED56846": {
+      "Properties": {
+        "ParentId": {
+          "Ref": "FeatureFlagsApiv1flags23BA25D2",
+        },
+        "PathPart": "{id}",
+        "RestApiId": {
+          "Ref": "FeatureFlagsApi3608D08C",
+        },
+      },
+      "Type": "AWS::ApiGateway::Resource",
+    },
+    "FeatureFlagsApiv1flagsidGET6580E3E2": {
+      "Properties": {
+        "AuthorizationType": "NONE",
+        "HttpMethod": "GET",
+        "Integration": {
+          "IntegrationHttpMethod": "POST",
+          "Type": "AWS_PROXY",
+          "Uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":apigateway:",
+                {
+                  "Ref": "AWS::Region",
+                },
+                ":lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": [
+                    "GetFlagByIdFn7ABFFCCF",
+                    "Arn",
+                  ],
+                },
+                "/invocations",
+              ],
+            ],
+          },
+        },
+        "RequestParameters": {
+          "method.request.path.id": true,
+        },
+        "RequestValidatorId": {
+          "Ref": "RequestValidatorB6FDBF18",
+        },
+        "ResourceId": {
+          "Ref": "FeatureFlagsApiv1flagsidFED56846",
+        },
+        "RestApiId": {
+          "Ref": "FeatureFlagsApi3608D08C",
+        },
+      },
+      "Type": "AWS::ApiGateway::Method",
+    },
+    "FeatureFlagsApiv1flagsidGETApiPermissionSnapshotStackFeatureFlagsApi749F6AC9GETv1flagsid7B805B6C": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "GetFlagByIdFn7ABFFCCF",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:",
+              {
+                "Ref": "AWS::Region",
+              },
+              ":",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "FeatureFlagsApi3608D08C",
+              },
+              "/",
+              {
+                "Ref": "FeatureFlagsApiDeploymentStagedev1A9DDEB9",
+              },
+              "/GET/v1/flags/*",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "FeatureFlagsApiv1flagsidGETApiPermissionTestSnapshotStackFeatureFlagsApi749F6AC9GETv1flagsid79C07E9E": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "GetFlagByIdFn7ABFFCCF",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:",
+              {
+                "Ref": "AWS::Region",
+              },
+              ":",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "FeatureFlagsApi3608D08C",
+              },
+              "/test-invoke-stage/GET/v1/flags/*",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "FeatureFlagsApiv1flagsidOPTIONS1A89172D": {
+      "Properties": {
+        "ApiKeyRequired": false,
+        "AuthorizationType": "NONE",
+        "HttpMethod": "OPTIONS",
+        "Integration": {
+          "IntegrationResponses": [
+            {
+              "ResponseParameters": {
+                "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization'",
+                "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'",
+                "method.response.header.Access-Control-Allow-Origin": "'*'",
+              },
+              "StatusCode": "204",
+            },
+          ],
+          "RequestTemplates": {
+            "application/json": "{ statusCode: 200 }",
+          },
+          "Type": "MOCK",
+        },
+        "MethodResponses": [
+          {
+            "ResponseParameters": {
+              "method.response.header.Access-Control-Allow-Headers": true,
+              "method.response.header.Access-Control-Allow-Methods": true,
+              "method.response.header.Access-Control-Allow-Origin": true,
+            },
+            "StatusCode": "204",
+          },
+        ],
+        "ResourceId": {
+          "Ref": "FeatureFlagsApiv1flagsidFED56846",
+        },
+        "RestApiId": {
+          "Ref": "FeatureFlagsApi3608D08C",
+        },
+      },
+      "Type": "AWS::ApiGateway::Method",
+    },
+    "FeatureFlagsApiv1flagsidPUTApiPermissionSnapshotStackFeatureFlagsApi749F6AC9PUTv1flagsid0F726114": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "UpdateFlagFnA8DD0FEF",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:",
+              {
+                "Ref": "AWS::Region",
+              },
+              ":",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "FeatureFlagsApi3608D08C",
+              },
+              "/",
+              {
+                "Ref": "FeatureFlagsApiDeploymentStagedev1A9DDEB9",
+              },
+              "/PUT/v1/flags/*",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "FeatureFlagsApiv1flagsidPUTApiPermissionTestSnapshotStackFeatureFlagsApi749F6AC9PUTv1flagsid8A69795F": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "UpdateFlagFnA8DD0FEF",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:",
+              {
+                "Ref": "AWS::Region",
+              },
+              ":",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "FeatureFlagsApi3608D08C",
+              },
+              "/test-invoke-stage/PUT/v1/flags/*",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "FeatureFlagsApiv1flagsidPUTF62029BA": {
+      "Properties": {
+        "AuthorizationType": "NONE",
+        "HttpMethod": "PUT",
+        "Integration": {
+          "IntegrationHttpMethod": "POST",
+          "Type": "AWS_PROXY",
+          "Uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":apigateway:",
+                {
+                  "Ref": "AWS::Region",
+                },
+                ":lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": [
+                    "UpdateFlagFnA8DD0FEF",
+                    "Arn",
+                  ],
+                },
+                "/invocations",
+              ],
+            ],
+          },
+        },
+        "RequestModels": {
+          "application/json": {
+            "Ref": "FeatureFlagsApiUpdateFlagModel16C01058",
+          },
+        },
+        "RequestParameters": {
+          "method.request.path.id": true,
+        },
+        "RequestValidatorId": {
+          "Ref": "RequestValidatorB6FDBF18",
+        },
+        "ResourceId": {
+          "Ref": "FeatureFlagsApiv1flagsidFED56846",
+        },
+        "RestApiId": {
+          "Ref": "FeatureFlagsApi3608D08C",
+        },
+      },
+      "Type": "AWS::ApiGateway::Method",
+    },
+    "FeatureFlagsApiv1flagsiddisableD2D1C16D": {
+      "Properties": {
+        "ParentId": {
+          "Ref": "FeatureFlagsApiv1flagsidFED56846",
+        },
+        "PathPart": "disable",
+        "RestApiId": {
+          "Ref": "FeatureFlagsApi3608D08C",
+        },
+      },
+      "Type": "AWS::ApiGateway::Resource",
+    },
+    "FeatureFlagsApiv1flagsiddisableOPTIONS5B8B7F15": {
+      "Properties": {
+        "ApiKeyRequired": false,
+        "AuthorizationType": "NONE",
+        "HttpMethod": "OPTIONS",
+        "Integration": {
+          "IntegrationResponses": [
+            {
+              "ResponseParameters": {
+                "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization'",
+                "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'",
+                "method.response.header.Access-Control-Allow-Origin": "'*'",
+              },
+              "StatusCode": "204",
+            },
+          ],
+          "RequestTemplates": {
+            "application/json": "{ statusCode: 200 }",
+          },
+          "Type": "MOCK",
+        },
+        "MethodResponses": [
+          {
+            "ResponseParameters": {
+              "method.response.header.Access-Control-Allow-Headers": true,
+              "method.response.header.Access-Control-Allow-Methods": true,
+              "method.response.header.Access-Control-Allow-Origin": true,
+            },
+            "StatusCode": "204",
+          },
+        ],
+        "ResourceId": {
+          "Ref": "FeatureFlagsApiv1flagsiddisableD2D1C16D",
+        },
+        "RestApiId": {
+          "Ref": "FeatureFlagsApi3608D08C",
+        },
+      },
+      "Type": "AWS::ApiGateway::Method",
+    },
+    "FeatureFlagsApiv1flagsiddisablePATCHApiPermissionSnapshotStackFeatureFlagsApi749F6AC9PATCHv1flagsiddisable674FF029": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "DisableFlagFn08E91927",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:",
+              {
+                "Ref": "AWS::Region",
+              },
+              ":",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "FeatureFlagsApi3608D08C",
+              },
+              "/",
+              {
+                "Ref": "FeatureFlagsApiDeploymentStagedev1A9DDEB9",
+              },
+              "/PATCH/v1/flags/*/disable",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "FeatureFlagsApiv1flagsiddisablePATCHApiPermissionTestSnapshotStackFeatureFlagsApi749F6AC9PATCHv1flagsiddisable9B31D854": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "DisableFlagFn08E91927",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:",
+              {
+                "Ref": "AWS::Region",
+              },
+              ":",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "FeatureFlagsApi3608D08C",
+              },
+              "/test-invoke-stage/PATCH/v1/flags/*/disable",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "FeatureFlagsApiv1flagsiddisablePATCHCF69943F": {
+      "Properties": {
+        "AuthorizationType": "NONE",
+        "HttpMethod": "PATCH",
+        "Integration": {
+          "IntegrationHttpMethod": "POST",
+          "Type": "AWS_PROXY",
+          "Uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":apigateway:",
+                {
+                  "Ref": "AWS::Region",
+                },
+                ":lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": [
+                    "DisableFlagFn08E91927",
+                    "Arn",
+                  ],
+                },
+                "/invocations",
+              ],
+            ],
+          },
+        },
+        "ResourceId": {
+          "Ref": "FeatureFlagsApiv1flagsiddisableD2D1C16D",
+        },
+        "RestApiId": {
+          "Ref": "FeatureFlagsApi3608D08C",
+        },
+      },
+      "Type": "AWS::ApiGateway::Method",
+    },
+    "FeatureFlagsApiv1flagsidenable5CCFCF9E": {
+      "Properties": {
+        "ParentId": {
+          "Ref": "FeatureFlagsApiv1flagsidFED56846",
+        },
+        "PathPart": "enable",
+        "RestApiId": {
+          "Ref": "FeatureFlagsApi3608D08C",
+        },
+      },
+      "Type": "AWS::ApiGateway::Resource",
+    },
+    "FeatureFlagsApiv1flagsidenableOPTIONS69C5F186": {
+      "Properties": {
+        "ApiKeyRequired": false,
+        "AuthorizationType": "NONE",
+        "HttpMethod": "OPTIONS",
+        "Integration": {
+          "IntegrationResponses": [
+            {
+              "ResponseParameters": {
+                "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization'",
+                "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'",
+                "method.response.header.Access-Control-Allow-Origin": "'*'",
+              },
+              "StatusCode": "204",
+            },
+          ],
+          "RequestTemplates": {
+            "application/json": "{ statusCode: 200 }",
+          },
+          "Type": "MOCK",
+        },
+        "MethodResponses": [
+          {
+            "ResponseParameters": {
+              "method.response.header.Access-Control-Allow-Headers": true,
+              "method.response.header.Access-Control-Allow-Methods": true,
+              "method.response.header.Access-Control-Allow-Origin": true,
+            },
+            "StatusCode": "204",
+          },
+        ],
+        "ResourceId": {
+          "Ref": "FeatureFlagsApiv1flagsidenable5CCFCF9E",
+        },
+        "RestApiId": {
+          "Ref": "FeatureFlagsApi3608D08C",
+        },
+      },
+      "Type": "AWS::ApiGateway::Method",
+    },
+    "FeatureFlagsApiv1flagsidenablePATCH97856580": {
+      "Properties": {
+        "AuthorizationType": "NONE",
+        "HttpMethod": "PATCH",
+        "Integration": {
+          "IntegrationHttpMethod": "POST",
+          "Type": "AWS_PROXY",
+          "Uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":apigateway:",
+                {
+                  "Ref": "AWS::Region",
+                },
+                ":lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": [
+                    "EnableFlagFnD574688F",
+                    "Arn",
+                  ],
+                },
+                "/invocations",
+              ],
+            ],
+          },
+        },
+        "ResourceId": {
+          "Ref": "FeatureFlagsApiv1flagsidenable5CCFCF9E",
+        },
+        "RestApiId": {
+          "Ref": "FeatureFlagsApi3608D08C",
+        },
+      },
+      "Type": "AWS::ApiGateway::Method",
+    },
+    "FeatureFlagsApiv1flagsidenablePATCHApiPermissionSnapshotStackFeatureFlagsApi749F6AC9PATCHv1flagsidenable3D774265": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "EnableFlagFnD574688F",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:",
+              {
+                "Ref": "AWS::Region",
+              },
+              ":",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "FeatureFlagsApi3608D08C",
+              },
+              "/",
+              {
+                "Ref": "FeatureFlagsApiDeploymentStagedev1A9DDEB9",
+              },
+              "/PATCH/v1/flags/*/enable",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "FeatureFlagsApiv1flagsidenablePATCHApiPermissionTestSnapshotStackFeatureFlagsApi749F6AC9PATCHv1flagsidenable715EDC75": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "EnableFlagFnD574688F",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:",
+              {
+                "Ref": "AWS::Region",
+              },
+              ":",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "FeatureFlagsApi3608D08C",
+              },
+              "/test-invoke-stage/PATCH/v1/flags/*/enable",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "FeatureFlagsApiv1flagsidrestore9F15CAC1": {
+      "Properties": {
+        "ParentId": {
+          "Ref": "FeatureFlagsApiv1flagsidFED56846",
+        },
+        "PathPart": "restore",
+        "RestApiId": {
+          "Ref": "FeatureFlagsApi3608D08C",
+        },
+      },
+      "Type": "AWS::ApiGateway::Resource",
+    },
+    "FeatureFlagsApiv1flagsidrestoreOPTIONS64F493BA": {
+      "Properties": {
+        "ApiKeyRequired": false,
+        "AuthorizationType": "NONE",
+        "HttpMethod": "OPTIONS",
+        "Integration": {
+          "IntegrationResponses": [
+            {
+              "ResponseParameters": {
+                "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization'",
+                "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'",
+                "method.response.header.Access-Control-Allow-Origin": "'*'",
+              },
+              "StatusCode": "204",
+            },
+          ],
+          "RequestTemplates": {
+            "application/json": "{ statusCode: 200 }",
+          },
+          "Type": "MOCK",
+        },
+        "MethodResponses": [
+          {
+            "ResponseParameters": {
+              "method.response.header.Access-Control-Allow-Headers": true,
+              "method.response.header.Access-Control-Allow-Methods": true,
+              "method.response.header.Access-Control-Allow-Origin": true,
+            },
+            "StatusCode": "204",
+          },
+        ],
+        "ResourceId": {
+          "Ref": "FeatureFlagsApiv1flagsidrestore9F15CAC1",
+        },
+        "RestApiId": {
+          "Ref": "FeatureFlagsApi3608D08C",
+        },
+      },
+      "Type": "AWS::ApiGateway::Method",
+    },
+    "FeatureFlagsApiv1flagsidrestorePATCHApiPermissionSnapshotStackFeatureFlagsApi749F6AC9PATCHv1flagsidrestore35BD7E6E": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "RestoreFlagFnF7ED7014",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:",
+              {
+                "Ref": "AWS::Region",
+              },
+              ":",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "FeatureFlagsApi3608D08C",
+              },
+              "/",
+              {
+                "Ref": "FeatureFlagsApiDeploymentStagedev1A9DDEB9",
+              },
+              "/PATCH/v1/flags/*/restore",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "FeatureFlagsApiv1flagsidrestorePATCHApiPermissionTestSnapshotStackFeatureFlagsApi749F6AC9PATCHv1flagsidrestoreE646AB0F": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "RestoreFlagFnF7ED7014",
+            "Arn",
+          ],
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":execute-api:",
+              {
+                "Ref": "AWS::Region",
+              },
+              ":",
+              {
+                "Ref": "AWS::AccountId",
+              },
+              ":",
+              {
+                "Ref": "FeatureFlagsApi3608D08C",
+              },
+              "/test-invoke-stage/PATCH/v1/flags/*/restore",
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "FeatureFlagsApiv1flagsidrestorePATCHF6366563": {
+      "Properties": {
+        "AuthorizationType": "NONE",
+        "HttpMethod": "PATCH",
+        "Integration": {
+          "IntegrationHttpMethod": "POST",
+          "Type": "AWS_PROXY",
+          "Uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":apigateway:",
+                {
+                  "Ref": "AWS::Region",
+                },
+                ":lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": [
+                    "RestoreFlagFnF7ED7014",
+                    "Arn",
+                  ],
+                },
+                "/invocations",
+              ],
+            ],
+          },
+        },
+        "ResourceId": {
+          "Ref": "FeatureFlagsApiv1flagsidrestore9F15CAC1",
+        },
+        "RestApiId": {
+          "Ref": "FeatureFlagsApi3608D08C",
+        },
+      },
+      "Type": "AWS::ApiGateway::Method",
+    },
+    "FeatureFlagsCDN38330C26": {
+      "Properties": {
+        "DistributionConfig": {
+          "Comment": "ffs-cloudfront-dev",
+          "DefaultCacheBehavior": {
+            "AllowedMethods": [
+              "GET",
+              "HEAD",
+              "OPTIONS",
+              "PUT",
+              "PATCH",
+              "POST",
+              "DELETE",
+            ],
+            "CachePolicyId": "4135ea2d-6df8-44a3-9df3-4b5a84be39ad",
+            "Compress": true,
+            "OriginRequestPolicyId": "216adef6-5c7f-47e4-b989-5492eafa07d3",
+            "TargetOriginId": "SnapshotStackFeatureFlagsCDNOrigin1621B2BCE",
+            "ViewerProtocolPolicy": "https-only",
+          },
+          "Enabled": true,
+          "HttpVersion": "http2",
+          "IPV6Enabled": true,
+          "Origins": [
+            {
+              "CustomOriginConfig": {
+                "OriginProtocolPolicy": "https-only",
+                "OriginSSLProtocols": [
+                  "TLSv1.2",
+                ],
+              },
+              "DomainName": {
+                "Fn::Select": [
+                  2,
+                  {
+                    "Fn::Split": [
+                      "/",
+                      {
+                        "Fn::Join": [
+                          "",
+                          [
+                            "https://",
+                            {
+                              "Ref": "FeatureFlagsApi3608D08C",
+                            },
+                            ".execute-api.",
+                            {
+                              "Ref": "AWS::Region",
+                            },
+                            ".",
+                            {
+                              "Ref": "AWS::URLSuffix",
+                            },
+                            "/",
+                            {
+                              "Ref": "FeatureFlagsApiDeploymentStagedev1A9DDEB9",
+                            },
+                            "/",
+                          ],
+                        ],
+                      },
+                    ],
+                  },
+                ],
+              },
+              "Id": "SnapshotStackFeatureFlagsCDNOrigin1621B2BCE",
+              "OriginPath": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "/",
+                    {
+                      "Fn::Select": [
+                        3,
+                        {
+                          "Fn::Split": [
+                            "/",
+                            {
+                              "Fn::Join": [
+                                "",
+                                [
+                                  "https://",
+                                  {
+                                    "Ref": "FeatureFlagsApi3608D08C",
+                                  },
+                                  ".execute-api.",
+                                  {
+                                    "Ref": "AWS::Region",
+                                  },
+                                  ".",
+                                  {
+                                    "Ref": "AWS::URLSuffix",
+                                  },
+                                  "/",
+                                  {
+                                    "Ref": "FeatureFlagsApiDeploymentStagedev1A9DDEB9",
+                                  },
+                                  "/",
+                                ],
+                              ],
+                            },
+                          ],
+                        },
+                      ],
+                    },
+                  ],
+                ],
+              },
+            },
+          ],
+          "PriceClass": "PriceClass_100",
+        },
+      },
+      "Type": "AWS::CloudFront::Distribution",
+    },
+    "FeatureFlagsTable00AD5587": {
+      "DeletionPolicy": "Delete",
+      "Properties": {
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "id",
+            "AttributeType": "S",
+          },
+          {
+            "AttributeName": "enabled",
+            "AttributeType": "S",
+          },
+          {
+            "AttributeName": "deleted",
+            "AttributeType": "S",
+          },
+        ],
+        "BillingMode": "PAY_PER_REQUEST",
+        "GlobalSecondaryIndexes": [
+          {
+            "IndexName": "EnabledIndex",
+            "KeySchema": [
+              {
+                "AttributeName": "enabled",
+                "KeyType": "HASH",
+              },
+            ],
+            "Projection": {
+              "ProjectionType": "ALL",
+            },
+          },
+          {
+            "IndexName": "DeletedIndex",
+            "KeySchema": [
+              {
+                "AttributeName": "deleted",
+                "KeyType": "HASH",
+              },
+            ],
+            "Projection": {
+              "ProjectionType": "ALL",
+            },
+          },
+        ],
+        "KeySchema": [
+          {
+            "AttributeName": "id",
+            "KeyType": "HASH",
+          },
+        ],
+        "PointInTimeRecoverySpecification": {
+          "PointInTimeRecoveryEnabled": false,
+        },
+        "SSESpecification": {
+          "SSEEnabled": true,
+        },
+        "StreamSpecification": {
+          "StreamViewType": "NEW_AND_OLD_IMAGES",
+        },
+        "TableName": "ffs-dynamodb-dev",
+      },
+      "Type": "AWS::DynamoDB::Table",
+      "UpdateReplacePolicy": "Delete",
+    },
+    "GetFlagByIdFn7ABFFCCF": {
+      "DependsOn": [
+        "GetFlagByIdFnServiceRoleDefaultPolicyD7385A5C",
+        "GetFlagByIdFnServiceRoleA1E2FEDA",
+      ],
+      "Properties": {
+        "Architectures": [
+          "arm64",
+        ],
+        "Code": {
+          "S3Bucket": {
+            "Fn::Sub": "cdk-hnb659fds-assets-\${AWS::AccountId}-\${AWS::Region}",
+          },
+          "S3Key": "13ff14982785991bfaa88a32792965577018ec2d386577fe5cdede23f64448d4.zip",
+        },
+        "DeadLetterConfig": {
+          "TargetArn": {
+            "Fn::GetAtt": [
+              "GetFlagByIdFnDLQ2C1D9666",
+              "Arn",
+            ],
+          },
+        },
+        "Environment": {
+          "Variables": {
+            "ENVIRONMENT": "dev",
+            "REGION": {
+              "Ref": "AWS::Region",
+            },
+            "TABLE_NAME": {
+              "Ref": "FeatureFlagsTable00AD5587",
+            },
+          },
+        },
+        "FunctionName": "ffs-lambda-get-flag-dev",
+        "Handler": "dist/lambda/flags/getById/index.handler",
+        "MemorySize": 256,
+        "Role": {
+          "Fn::GetAtt": [
+            "GetFlagByIdFnServiceRoleA1E2FEDA",
+            "Arn",
+          ],
+        },
+        "Runtime": "nodejs20.x",
+        "Timeout": 30,
+        "TracingConfig": {
+          "Mode": "Active",
+        },
+      },
+      "Type": "AWS::Lambda::Function",
+    },
+    "GetFlagByIdFnDLQ2C1D9666": {
+      "DeletionPolicy": "Delete",
+      "Properties": {
+        "MessageRetentionPeriod": 1209600,
+        "QueueName": "ffs-lambda-get-flag-dlq-dev",
+      },
+      "Type": "AWS::SQS::Queue",
+      "UpdateReplacePolicy": "Delete",
+    },
+    "GetFlagByIdFnLogRetention43A1B930": {
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Join": [
+            "",
+            [
+              "/aws/lambda/",
+              {
+                "Ref": "GetFlagByIdFn7ABFFCCF",
+              },
+            ],
+          ],
+        },
+        "RetentionInDays": 30,
+        "ServiceToken": {
+          "Fn::GetAtt": [
+            "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aFD4BFC8A",
+            "Arn",
+          ],
+        },
+      },
+      "Type": "Custom::LogRetention",
+    },
+    "GetFlagByIdFnServiceRoleA1E2FEDA": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+              ],
+            ],
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "GetFlagByIdFnServiceRoleDefaultPolicyD7385A5C": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sqs:SendMessage",
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::GetAtt": [
+                  "GetFlagByIdFnDLQ2C1D9666",
+                  "Arn",
+                ],
+              },
+            },
+            {
+              "Action": [
+                "xray:PutTraceSegments",
+                "xray:PutTelemetryRecords",
+              ],
+              "Effect": "Allow",
+              "Resource": "*",
+            },
+            {
+              "Action": [
+                "dynamodb:BatchGetItem",
+                "dynamodb:Query",
+                "dynamodb:GetItem",
+                "dynamodb:Scan",
+                "dynamodb:ConditionCheckItem",
+                "dynamodb:DescribeTable",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "FeatureFlagsTable00AD5587",
+                    "Arn",
+                  ],
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Fn::GetAtt": [
+                          "FeatureFlagsTable00AD5587",
+                          "Arn",
+                        ],
+                      },
+                      "/index/*",
+                    ],
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": [
+                "dynamodb:GetRecords",
+                "dynamodb:GetShardIterator",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "FeatureFlagsTable00AD5587",
+                    "Arn",
+                  ],
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Fn::GetAtt": [
+                          "FeatureFlagsTable00AD5587",
+                          "Arn",
+                        ],
+                      },
+                      "/index/*",
+                    ],
+                  ],
+                },
+              ],
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "GetFlagByIdFnServiceRoleDefaultPolicyD7385A5C",
+        "Roles": [
+          {
+            "Ref": "GetFlagByIdFnServiceRoleA1E2FEDA",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "ListFlagsFn30FAAF33": {
+      "DependsOn": [
+        "ListFlagsFnServiceRoleDefaultPolicy2CF07526",
+        "ListFlagsFnServiceRole1A668D20",
+      ],
+      "Properties": {
+        "Architectures": [
+          "arm64",
+        ],
+        "Code": {
+          "S3Bucket": {
+            "Fn::Sub": "cdk-hnb659fds-assets-\${AWS::AccountId}-\${AWS::Region}",
+          },
+          "S3Key": "13ff14982785991bfaa88a32792965577018ec2d386577fe5cdede23f64448d4.zip",
+        },
+        "DeadLetterConfig": {
+          "TargetArn": {
+            "Fn::GetAtt": [
+              "ListFlagsFnDLQ3DE4C298",
+              "Arn",
+            ],
+          },
+        },
+        "Environment": {
+          "Variables": {
+            "ENVIRONMENT": "dev",
+            "REGION": {
+              "Ref": "AWS::Region",
+            },
+            "TABLE_NAME": {
+              "Ref": "FeatureFlagsTable00AD5587",
+            },
+          },
+        },
+        "FunctionName": "ffs-lambda-list-flags-dev",
+        "Handler": "dist/lambda/flags/list/index.handler",
+        "MemorySize": 256,
+        "Role": {
+          "Fn::GetAtt": [
+            "ListFlagsFnServiceRole1A668D20",
+            "Arn",
+          ],
+        },
+        "Runtime": "nodejs20.x",
+        "Timeout": 30,
+        "TracingConfig": {
+          "Mode": "Active",
+        },
+      },
+      "Type": "AWS::Lambda::Function",
+    },
+    "ListFlagsFnDLQ3DE4C298": {
+      "DeletionPolicy": "Delete",
+      "Properties": {
+        "MessageRetentionPeriod": 1209600,
+        "QueueName": "ffs-lambda-list-flags-dlq-dev",
+      },
+      "Type": "AWS::SQS::Queue",
+      "UpdateReplacePolicy": "Delete",
+    },
+    "ListFlagsFnLogRetentionD92D4668": {
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Join": [
+            "",
+            [
+              "/aws/lambda/",
+              {
+                "Ref": "ListFlagsFn30FAAF33",
+              },
+            ],
+          ],
+        },
+        "RetentionInDays": 30,
+        "ServiceToken": {
+          "Fn::GetAtt": [
+            "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aFD4BFC8A",
+            "Arn",
+          ],
+        },
+      },
+      "Type": "Custom::LogRetention",
+    },
+    "ListFlagsFnServiceRole1A668D20": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+              ],
+            ],
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "ListFlagsFnServiceRoleDefaultPolicy2CF07526": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sqs:SendMessage",
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::GetAtt": [
+                  "ListFlagsFnDLQ3DE4C298",
+                  "Arn",
+                ],
+              },
+            },
+            {
+              "Action": [
+                "xray:PutTraceSegments",
+                "xray:PutTelemetryRecords",
+              ],
+              "Effect": "Allow",
+              "Resource": "*",
+            },
+            {
+              "Action": [
+                "dynamodb:BatchGetItem",
+                "dynamodb:Query",
+                "dynamodb:GetItem",
+                "dynamodb:Scan",
+                "dynamodb:ConditionCheckItem",
+                "dynamodb:DescribeTable",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "FeatureFlagsTable00AD5587",
+                    "Arn",
+                  ],
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Fn::GetAtt": [
+                          "FeatureFlagsTable00AD5587",
+                          "Arn",
+                        ],
+                      },
+                      "/index/*",
+                    ],
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": [
+                "dynamodb:GetRecords",
+                "dynamodb:GetShardIterator",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "FeatureFlagsTable00AD5587",
+                    "Arn",
+                  ],
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Fn::GetAtt": [
+                          "FeatureFlagsTable00AD5587",
+                          "Arn",
+                        ],
+                      },
+                      "/index/*",
+                    ],
+                  ],
+                },
+              ],
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "ListFlagsFnServiceRoleDefaultPolicy2CF07526",
+        "Roles": [
+          {
+            "Ref": "ListFlagsFnServiceRole1A668D20",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aFD4BFC8A": {
+      "DependsOn": [
+        "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRoleDefaultPolicyADDA7DEB",
+        "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRole9741ECFB",
+      ],
+      "Properties": {
+        "Code": {
+          "S3Bucket": {
+            "Fn::Sub": "cdk-hnb659fds-assets-\${AWS::AccountId}-\${AWS::Region}",
+          },
+          "S3Key": "2819175352ad1ce0dae768e83fc328fb70fb5f10b4a8ff0ccbcb791f02b0716d.zip",
+        },
+        "Handler": "index.handler",
+        "Role": {
+          "Fn::GetAtt": [
+            "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRole9741ECFB",
+            "Arn",
+          ],
+        },
+        "Runtime": "nodejs22.x",
+        "Timeout": 900,
+      },
+      "Type": "AWS::Lambda::Function",
+    },
+    "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRole9741ECFB": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+              ],
+            ],
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRoleDefaultPolicyADDA7DEB": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": [
+                "logs:PutRetentionPolicy",
+                "logs:DeleteRetentionPolicy",
+              ],
+              "Effect": "Allow",
+              "Resource": "*",
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRoleDefaultPolicyADDA7DEB",
+        "Roles": [
+          {
+            "Ref": "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRole9741ECFB",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "RequestValidatorB6FDBF18": {
+      "Properties": {
+        "Name": "body-and-params",
+        "RestApiId": {
+          "Ref": "FeatureFlagsApi3608D08C",
+        },
+        "ValidateRequestBody": true,
+        "ValidateRequestParameters": true,
+      },
+      "Type": "AWS::ApiGateway::RequestValidator",
+    },
+    "RestoreFlagFnDLQ343BF253": {
+      "DeletionPolicy": "Delete",
+      "Properties": {
+        "MessageRetentionPeriod": 1209600,
+        "QueueName": "ffs-lambda-restore-flag-dlq-dev",
+      },
+      "Type": "AWS::SQS::Queue",
+      "UpdateReplacePolicy": "Delete",
+    },
+    "RestoreFlagFnF7ED7014": {
+      "DependsOn": [
+        "RestoreFlagFnServiceRoleDefaultPolicyEBE52BA6",
+        "RestoreFlagFnServiceRoleA144CCA0",
+      ],
+      "Properties": {
+        "Architectures": [
+          "arm64",
+        ],
+        "Code": {
+          "S3Bucket": {
+            "Fn::Sub": "cdk-hnb659fds-assets-\${AWS::AccountId}-\${AWS::Region}",
+          },
+          "S3Key": "13ff14982785991bfaa88a32792965577018ec2d386577fe5cdede23f64448d4.zip",
+        },
+        "DeadLetterConfig": {
+          "TargetArn": {
+            "Fn::GetAtt": [
+              "RestoreFlagFnDLQ343BF253",
+              "Arn",
+            ],
+          },
+        },
+        "Environment": {
+          "Variables": {
+            "ENVIRONMENT": "dev",
+            "REGION": {
+              "Ref": "AWS::Region",
+            },
+            "TABLE_NAME": {
+              "Ref": "FeatureFlagsTable00AD5587",
+            },
+          },
+        },
+        "FunctionName": "ffs-lambda-restore-flag-dev",
+        "Handler": "dist/lambda/flags/restore/index.handler",
+        "MemorySize": 256,
+        "Role": {
+          "Fn::GetAtt": [
+            "RestoreFlagFnServiceRoleA144CCA0",
+            "Arn",
+          ],
+        },
+        "Runtime": "nodejs20.x",
+        "Timeout": 30,
+        "TracingConfig": {
+          "Mode": "Active",
+        },
+      },
+      "Type": "AWS::Lambda::Function",
+    },
+    "RestoreFlagFnLogRetention23F0466E": {
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Join": [
+            "",
+            [
+              "/aws/lambda/",
+              {
+                "Ref": "RestoreFlagFnF7ED7014",
+              },
+            ],
+          ],
+        },
+        "RetentionInDays": 30,
+        "ServiceToken": {
+          "Fn::GetAtt": [
+            "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aFD4BFC8A",
+            "Arn",
+          ],
+        },
+      },
+      "Type": "Custom::LogRetention",
+    },
+    "RestoreFlagFnServiceRoleA144CCA0": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+              ],
+            ],
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "RestoreFlagFnServiceRoleDefaultPolicyEBE52BA6": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sqs:SendMessage",
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::GetAtt": [
+                  "RestoreFlagFnDLQ343BF253",
+                  "Arn",
+                ],
+              },
+            },
+            {
+              "Action": [
+                "xray:PutTraceSegments",
+                "xray:PutTelemetryRecords",
+              ],
+              "Effect": "Allow",
+              "Resource": "*",
+            },
+            {
+              "Action": [
+                "dynamodb:BatchGetItem",
+                "dynamodb:Query",
+                "dynamodb:GetItem",
+                "dynamodb:Scan",
+                "dynamodb:ConditionCheckItem",
+                "dynamodb:BatchWriteItem",
+                "dynamodb:PutItem",
+                "dynamodb:UpdateItem",
+                "dynamodb:DeleteItem",
+                "dynamodb:DescribeTable",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "FeatureFlagsTable00AD5587",
+                    "Arn",
+                  ],
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Fn::GetAtt": [
+                          "FeatureFlagsTable00AD5587",
+                          "Arn",
+                        ],
+                      },
+                      "/index/*",
+                    ],
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": [
+                "dynamodb:GetRecords",
+                "dynamodb:GetShardIterator",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "FeatureFlagsTable00AD5587",
+                    "Arn",
+                  ],
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Fn::GetAtt": [
+                          "FeatureFlagsTable00AD5587",
+                          "Arn",
+                        ],
+                      },
+                      "/index/*",
+                    ],
+                  ],
+                },
+              ],
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "RestoreFlagFnServiceRoleDefaultPolicyEBE52BA6",
+        "Roles": [
+          {
+            "Ref": "RestoreFlagFnServiceRoleA144CCA0",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "UpdateFlagFnA8DD0FEF": {
+      "DependsOn": [
+        "UpdateFlagFnServiceRoleDefaultPolicy07FF577A",
+        "UpdateFlagFnServiceRoleEA2802EB",
+      ],
+      "Properties": {
+        "Architectures": [
+          "arm64",
+        ],
+        "Code": {
+          "S3Bucket": {
+            "Fn::Sub": "cdk-hnb659fds-assets-\${AWS::AccountId}-\${AWS::Region}",
+          },
+          "S3Key": "13ff14982785991bfaa88a32792965577018ec2d386577fe5cdede23f64448d4.zip",
+        },
+        "DeadLetterConfig": {
+          "TargetArn": {
+            "Fn::GetAtt": [
+              "UpdateFlagFnDLQ38A2FFCE",
+              "Arn",
+            ],
+          },
+        },
+        "Environment": {
+          "Variables": {
+            "ENVIRONMENT": "dev",
+            "REGION": {
+              "Ref": "AWS::Region",
+            },
+            "TABLE_NAME": {
+              "Ref": "FeatureFlagsTable00AD5587",
+            },
+          },
+        },
+        "FunctionName": "ffs-lambda-update-flag-dev",
+        "Handler": "dist/lambda/flags/update/index.handler",
+        "MemorySize": 256,
+        "Role": {
+          "Fn::GetAtt": [
+            "UpdateFlagFnServiceRoleEA2802EB",
+            "Arn",
+          ],
+        },
+        "Runtime": "nodejs20.x",
+        "Timeout": 30,
+        "TracingConfig": {
+          "Mode": "Active",
+        },
+      },
+      "Type": "AWS::Lambda::Function",
+    },
+    "UpdateFlagFnDLQ38A2FFCE": {
+      "DeletionPolicy": "Delete",
+      "Properties": {
+        "MessageRetentionPeriod": 1209600,
+        "QueueName": "ffs-lambda-update-flag-dlq-dev",
+      },
+      "Type": "AWS::SQS::Queue",
+      "UpdateReplacePolicy": "Delete",
+    },
+    "UpdateFlagFnLogRetention86B68649": {
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Join": [
+            "",
+            [
+              "/aws/lambda/",
+              {
+                "Ref": "UpdateFlagFnA8DD0FEF",
+              },
+            ],
+          ],
+        },
+        "RetentionInDays": 30,
+        "ServiceToken": {
+          "Fn::GetAtt": [
+            "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aFD4BFC8A",
+            "Arn",
+          ],
+        },
+      },
+      "Type": "Custom::LogRetention",
+    },
+    "UpdateFlagFnServiceRoleDefaultPolicy07FF577A": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sqs:SendMessage",
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::GetAtt": [
+                  "UpdateFlagFnDLQ38A2FFCE",
+                  "Arn",
+                ],
+              },
+            },
+            {
+              "Action": [
+                "xray:PutTraceSegments",
+                "xray:PutTelemetryRecords",
+              ],
+              "Effect": "Allow",
+              "Resource": "*",
+            },
+            {
+              "Action": [
+                "dynamodb:BatchGetItem",
+                "dynamodb:Query",
+                "dynamodb:GetItem",
+                "dynamodb:Scan",
+                "dynamodb:ConditionCheckItem",
+                "dynamodb:BatchWriteItem",
+                "dynamodb:PutItem",
+                "dynamodb:UpdateItem",
+                "dynamodb:DeleteItem",
+                "dynamodb:DescribeTable",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "FeatureFlagsTable00AD5587",
+                    "Arn",
+                  ],
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Fn::GetAtt": [
+                          "FeatureFlagsTable00AD5587",
+                          "Arn",
+                        ],
+                      },
+                      "/index/*",
+                    ],
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": [
+                "dynamodb:GetRecords",
+                "dynamodb:GetShardIterator",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "FeatureFlagsTable00AD5587",
+                    "Arn",
+                  ],
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Fn::GetAtt": [
+                          "FeatureFlagsTable00AD5587",
+                          "Arn",
+                        ],
+                      },
+                      "/index/*",
+                    ],
+                  ],
+                },
+              ],
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "UpdateFlagFnServiceRoleDefaultPolicy07FF577A",
+        "Roles": [
+          {
+            "Ref": "UpdateFlagFnServiceRoleEA2802EB",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "UpdateFlagFnServiceRoleEA2802EB": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+              ],
+            ],
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Role",
+    },
+  },
+  "Rules": {
+    "CheckBootstrapVersion": {
+      "Assertions": [
+        {
+          "Assert": {
+            "Fn::Not": [
+              {
+                "Fn::Contains": [
+                  [
+                    "1",
+                    "2",
+                    "3",
+                    "4",
+                    "5",
+                  ],
+                  {
+                    "Ref": "BootstrapVersion",
+                  },
+                ],
+              },
+            ],
+          },
+          "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI.",
+        },
+      ],
+    },
+  },
+}
+`;

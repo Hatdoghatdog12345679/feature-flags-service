@@ -17,7 +17,7 @@ if (!environment || !['dev', 'prod'].includes(environment)) {
 }
 
 const awsAccountId = process.env.AWS_ACCOUNT_ID;
-const awsRegion = process.env.AWS_REGION || 'ap-northeast-3';
+const awsRegion = process.env.AWS_REGION || 'ap-southeast-2';
 
 new FeatureFlagsStack(app, `FeatureFlagsStack-${environment}`, {
   environment,

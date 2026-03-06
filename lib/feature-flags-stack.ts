@@ -169,13 +169,50 @@ export class FeatureFlagsStack extends cdk.Stack {
     // Routes: /v1/flags
     // REST design: plural nouns, versioned, proper HTTP verbs
     // ─────────────────────────────────────────────────────────────
+    // Request validation models and validator
+    const requestValidator = new apigateway.RequestValidator(this, 'RequestValidator', {
+      restApi: api,
+      requestValidatorName: 'body-and-params',
+      validateRequestBody: true,
+      validateRequestParameters: true,
+    });
+
+    const createFlagModel = api.addModel('CreateFlagModel', {
+      contentType: 'application/json',
+      modelName: 'CreateFlagModel',
+      schema: {
+        type: apigateway.JsonSchemaType.OBJECT,
+        required: ['description'],
+        properties: {
+          id: { type: apigateway.JsonSchemaType.STRING },
+          description: { type: apigateway.JsonSchemaType.STRING },
+          enabled: { type: apigateway.JsonSchemaType.BOOLEAN },
+        },
+      },
+    });
+
+    const updateFlagModel = api.addModel('UpdateFlagModel', {
+      contentType: 'application/json',
+      modelName: 'UpdateFlagModel',
+      schema: {
+        type: apigateway.JsonSchemaType.OBJECT,
+        properties: {
+          description: { type: apigateway.JsonSchemaType.STRING },
+          enabled: { type: apigateway.JsonSchemaType.BOOLEAN },
+        },
+      },
+    });
+
     const v1 = api.root.addResource('v1');
     const flags = v1.addResource('flags');
 
     // GET  /v1/flags        — List all (non-deleted) flags
     // POST /v1/flags        — Create a new flag
     flags.addMethod('GET',  new apigateway.LambdaIntegration(listFn));
-    flags.addMethod('POST', new apigateway.LambdaIntegration(createFn));
+    flags.addMethod('POST', new apigateway.LambdaIntegration(createFn), {
+      requestValidator,
+      requestModels: { 'application/json': createFlagModel },
+    });
 
     // Bulk fetch: POST /v1/flags/bulk
     const bulk = flags.addResource('bulk');
@@ -183,9 +220,19 @@ export class FeatureFlagsStack extends cdk.Stack {
 
     // Single flag: /v1/flags/{id}
     const flagById = flags.addResource('{id}');
-    flagById.addMethod('GET',    new apigateway.LambdaIntegration(getByIdFn));
-    flagById.addMethod('PUT',    new apigateway.LambdaIntegration(updateFn));
-    flagById.addMethod('DELETE', new apigateway.LambdaIntegration(deleteFn));
+    flagById.addMethod('GET',    new apigateway.LambdaIntegration(getByIdFn), {
+      requestValidator,
+      requestParameters: { 'method.request.path.id': true },
+    });
+    flagById.addMethod('PUT',    new apigateway.LambdaIntegration(updateFn), {
+      requestValidator,
+      requestParameters: { 'method.request.path.id': true },
+      requestModels: { 'application/json': updateFlagModel },
+    });
+    flagById.addMethod('DELETE', new apigateway.LambdaIntegration(deleteFn), {
+      requestValidator,
+      requestParameters: { 'method.request.path.id': true },
+    });
 
     // Actions: /v1/flags/{id}/enable  &  /v1/flags/{id}/disable
     const enableResource  = flagById.addResource('enable');

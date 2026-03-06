@@ -1,0 +1,43 @@
+{
+  "version": "3.0",
+  "default": {
+    "results": {
+      "verified": false,
+      "unverified": false,
+      "excluded_paths": [],
+      "max_depth": 0,
+      "include_paths": [],
+      "exclude_paths": [
+        "node_modules",
+        ".git",
+        ".husky",
+        "cdk.out",
+        "dist",
+        "coverage",
+        ".env.example"
+      ]
+    },
+    "detectors": [
+      {
+        "name": "AWS Access Key",
+        "type": "aws"
+      },
+      {
+        "name": "GitHub Token",
+        "type": "github"
+      },
+      {
+        "name": "Slack Token",
+        "type": "slack"
+      },
+      {
+        "name": "Private Key",
+        "type": "private_key"
+      },
+      {
+        "name": "Generic API Key",
+        "type": "generic_api_key"
+      }
+    ]
+  }
+}

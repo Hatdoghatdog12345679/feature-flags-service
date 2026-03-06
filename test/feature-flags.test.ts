@@ -203,6 +203,40 @@ describe('Update Feature Flag', () => {
     const res = await updateHandler(event);
     expect(res.statusCode).toBe(404);
   });
+
+  it('fails to update a flag after it has been deleted', async () => {
+    const conditionalError = Object.assign(new Error('Deleted'), {
+      code: 'ConditionalCheckFailedException',
+    });
+    mockUpdate.mockRejectedValue(conditionalError);
+
+    const event = buildEvent({
+      pathParameters: { id: 'deleted' },
+      body: JSON.stringify({ description: 'Should not work' }),
+    });
+    const res = await updateHandler(event);
+    expect(res.statusCode).toBe(404);
+  });
+
+  it('concurrent updates should cause one to fail', async () => {
+    // first call succeeds, second fails due to conditional check
+    mockUpdate
+      .mockResolvedValueOnce({})
+      .mockRejectedValueOnce(Object.assign(new Error('Conflict'), {
+        code: 'ConditionalCheckFailedException',
+      }));
+
+    const event = buildEvent({
+      pathParameters: { id: 'flag-001' },
+      body: JSON.stringify({ description: 'New desc' }),
+    });
+
+    const first = await updateHandler(event);
+    expect(first.statusCode).toBe(200);
+
+    const second = await updateHandler(event);
+    expect(second.statusCode).toBe(404);
+  });
 });
 
 // ─────────────────────────────────────────────────────────────

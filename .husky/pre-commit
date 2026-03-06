@@ -1,0 +1,10 @@
+#!/bin/sh
+. "$(dirname "$0")/_/husky.sh"
+
+echo "Running ESLint..."
+npm run lint
+
+echo "Running security checks..."
+npm run lint:security
+
+echo "✓ Pre-commit checks passed!"
