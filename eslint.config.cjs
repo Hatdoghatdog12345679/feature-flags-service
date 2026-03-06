@@ -32,5 +32,5 @@ module.exports = defineConfig([{
     'prefer-const':   'error',
     'no-var':         'error',
   },
-  ignores: ['node_modules/', 'cdk.out/', 'dist/', '*.min.js'],
+  ignores: ['node_modules/', 'cdk.out/**', 'dist/**', '**/*.min.js'],
 }]);
