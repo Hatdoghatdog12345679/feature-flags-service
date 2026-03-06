@@ -1,9 +1,18 @@
 #!/bin/sh
 
-echo "Running ESLint..."
-npm run lint
-
-echo "Running security checks..."
+echo "🔍 Running SAST (Static Application Security Testing)..."
+echo "  → ESLint security checks..."
 npm run lint:security
 
-echo "✓ Pre-commit checks passed!"
+echo "  → Running tests..."
+npm test
+
+echo "🔍 Running SCA (Software Composition Analysis)..."
+echo "  → Dependency vulnerability scan..."
+npm run audit:ci
+
+echo "🔍 Running Secret Scanning..."
+echo "  → Scanning for secrets with TruffleHog..."
+npm run secrets:scan
+
+echo "✅ All security checks passed! Ready to commit."

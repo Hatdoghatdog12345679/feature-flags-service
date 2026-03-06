@@ -1,0 +1,9 @@
+\.git/
+node_modules/
+cdk\.out/
+dist/
+\.github/
+reports/
+\.husky/
+coverage/
+\*.log

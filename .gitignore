@@ -7,15 +7,36 @@ cdk.out/
 *.js.map
 *.d.ts
 
-# Environment variables - NEVER commit
+# Environment variables - NEVER commit secrets
 .env
 .env.local
 .env.*.local
+.env.production
+.env.staging
+.env.development
+
+# Security-sensitive files
 *.pem
 *.key
+*.p12
+*.pfx
+*.cer
+*.crt
+*.p7b
+*.p7c
+id_rsa
+id_dsa
+*.ppk
 
-# AWS CDK staging
-cdk.out/
+# AWS Credentials and Keys
+.aws/
+credentials
+config
+*.aws/
+
+# Security reports (regenerate as needed)
+reports/
+audit-report.html
 
 # IDE
 .vscode/

@@ -1,0 +1,15 @@
+{
+  "levels": {
+    "low": true,
+    "moderate": true,
+    "high": true,
+    "critical": true
+  },
+  "report": {
+    "type": "full",
+    "path": "reports"
+  },
+  "path-allowlist": [],
+  "ignore-dev-dependencies": false,
+  "allowlist": []
+}

@@ -1,0 +1,76 @@
+name: Security Scan
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+  schedule:
+    # Run weekly security scans
+    - cron: '0 0 * * 0'
+
+jobs:
+  security-scan:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+        cache: 'npm'
+
+    - name: Install dependencies
+      run: npm ci
+
+    - name: Run SAST (Static Application Security Testing)
+      run: |
+        echo "🔍 Running ESLint security checks..."
+        npm run lint:security
+
+    - name: Run Unit Tests
+      run: |
+        echo "🧪 Running test suite..."
+        npm test
+
+    - name: Run SCA (Software Composition Analysis)
+      run: |
+        echo "🔍 Running dependency vulnerability scan..."
+        npm run audit:ci
+        npm run audit:html
+
+    - name: Run Secret Scanning with TruffleHog
+      run: |
+        echo "🔑 Scanning for secrets..."
+        docker run --rm -v "$PWD:/pwd" trufflesecurity/trufflehog:latest filesystem /pwd \
+          --exclude-paths=.git \
+          --exclude-paths=node_modules \
+          --exclude-paths=cdk.out \
+          --exclude-paths=dist \
+          --exclude-paths=.github \
+          --exclude-paths=reports
+
+    - name: Upload Security Reports
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: security-reports
+        path: reports/
+        retention-days: 30
+
+    - name: Security Gate - Fail on High/Critical Vulnerabilities
+      run: |
+        if [ -f reports/audit-report.html ]; then
+          # Check for high/critical vulnerabilities in the HTML report
+          if grep -q "High\|Critical" reports/audit-report.html; then
+            echo "❌ High or Critical vulnerabilities found!"
+            exit 1
+          else
+            echo "✅ No high/critical vulnerabilities found"
+          fi
+        fi
