@@ -25,7 +25,7 @@
   },
   "devDependencies": {
     "@types/aws-lambda": "^8.10.145",
-    "@types/jest": "^29.5.12",
+    "@types/jest": "^30.0.0",
     "@types/node": "^20.14.10",
     "@types/uuid": "^9.0.8",
     "@typescript-eslint/eslint-plugin": "^7.16.0",
@@ -34,7 +34,7 @@
     "eslint": "^9.7.0",
     "eslint-plugin-security": "^3.0.1",
     "husky": "^9.1.0",
-    "jest": "^29.7.0",
+    "jest": "^30.3.0",
     "npm-audit-html": "^1.5.0",
     "ts-jest": "^29.2.2",
     "ts-node": "^10.9.2",
